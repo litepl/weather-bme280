@@ -1,0 +1,7 @@
+substitutions:
+  name: weather-bme-280
+  log_level: DEBUG
+  wifi_ssid: "ssid"
+  wifi_ap_ssid: "IoT"
+  mqtt_host: "192.168.0.1"
+  update_interval: 60s

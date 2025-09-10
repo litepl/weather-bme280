@@ -1,0 +1,98 @@
+<<: !include common.yaml
+
+esphome:
+  name: ${name}
+esp8266:
+  board: esp01
+
+logger:
+  level: ${log_level}
+
+api:
+  password: ""
+  reboot_timeout: "0s"
+
+web_server:
+  log: false
+  port: 80
+  version: 3
+  ota: false
+  sorting_groups:
+    - id: weather_data
+      name: "Weather"
+      sorting_weight: 10
+    - id: wifi_data
+      name: "WiFi"
+      sorting_weight: 20
+wifi:
+  ssid: ${wifi_ssid}
+  password: !secret wifi_password
+  fast_connect: true
+  reboot_timeout: "0s"
+  ap:
+    ssid: ${wifi_ap_ssid}
+    password: !secret wifi_ap_password
+
+captive_portal:
+
+safe_mode:
+  disabled: true
+
+time:
+  - platform: sntp
+
+i2c:
+  sda: GPIO00
+  scl: GPIO02
+  scan: true
+  id: bus_a
+
+sensor:
+  - platform: bme280_i2c
+    address: 0x76
+    temperature:
+      name: "BME280 Temperature"
+      id: temperature
+    pressure:
+      name: "BME280 Pressure"
+      id: pressure
+    humidity:
+      name: "BME280 Humidity"
+      id: humidity
+    update_interval: ${update_interval}
+# Not supported yet
+#    web_server:
+#      sorting_group_id: weather_data
+
+## WiFi data
+  - platform: wifi_signal # Reports the WiFi signal strength/RSSI in dB
+    name: "WiFi Signal dB"
+    id: wifi_signal_db
+    update_interval: 60s
+    entity_category: "diagnostic"
+    web_server:
+      sorting_group_id: wifi_data
+
+  - platform: copy # Reports the WiFi signal strength in %
+    source_id: wifi_signal_db
+    name: "WiFi Signal Percent"
+    filters:
+      - lambda: return min(max(2 * (x + 100.0), 0.0), 100.0);
+    unit_of_measurement: "%"
+    entity_category: "diagnostic"
+    device_class: ""
+    web_server:
+      sorting_group_id: wifi_data
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: IP Address
+    ssid:
+      name: Connected SSID
+    bssid:
+      name: Connected BSSID
+    mac_address:
+      name: Wifi Address
+    dns_address:
+      name: DNS Address
